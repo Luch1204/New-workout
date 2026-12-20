@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PITCHPRO" />
+  <title>PITCHPRO — Center Back S&amp;C</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --panel: #0e1013;
+      --panel-2: #16191e;
+      --line: #242933;
+      --ink: #f4f6f8;
+      --sub: #8b94a5;
+      --lime: #a3e635;
+      --lime-ink: #091202;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+      padding-bottom: 92px;
+      font-variant-numeric: tabular-nums;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(5, 5, 6, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+    }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: baseline; gap: 8px; }
+    .brand-name { font-size: 1.05rem; font-weight: 900; letter-spacing: 0.08em; color: var(--lime); }
+    .brand-tag { font-size: 0.68rem; color: var(--sub); text-transform: uppercase; letter-spacing: 0.06em; }
+    select, input, textarea {
+      background: var(--panel-2); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 8px;
+      font-family: inherit; font-size: 0.84rem;
+    }
+    .topbar select { padding: 6px 8px; font-weight: 700; }
+
+    .telemetry { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+    .tile-k { font-size: 0.62rem; color: var(--sub); text-transform: uppercase; letter-spacing: 0.05em; }
+    .tile-v { font-size: 0.9rem; font-weight: 800; margin-top: 1px; }
+    .tile-v.lime { color: var(--lime); }
+
+    .rest-strip {
+      display: none; align-items: center; justify-content: space-between;
+      background: var(--lime); color: var(--lime-ink);
+      padding: 8px 14px; font-weight: 800; font-size: 0.84rem;
+      position: sticky; top: 104px; z-index: 35;
+    }
+    .rest-strip.show { display: flex; }
+
+    main { max-width: 780px; margin: 0 auto; padding: 12px 14px; }
+
+    .readiness-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.4); background: rgba(251, 191, 36, 0.08);
+      color: #fde68a; border-radius: 10px; padding: 9px 12px; font-size: 0.79rem; margin-bottom: 12px;
+    }
+    .readiness-pill.ok { border-color: rgba(163, 230, 53, 0.35); background: rgba(163, 230, 53, 0.08); color: #d9f99d; }
+
+    .session-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .btn {
+      border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+      border-radius: 8px; padding: 8px 12px; font-size: 0.78rem; font-weight: 800;
+      letter-spacing: 0.03em; cursor: pointer; text-transform: uppercase;
+    }
+    .btn-lime { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
+    .btn-ghost { background: transparent; color: var(--sub); }
+    .btn-dark { background: var(--bg); color: var(--lime); border-color: var(--bg); }
+
+    .day-rail { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+    .day-chip {
+      background: var(--panel); border: 1px solid var(--line); color: var(--sub);
+      border-radius: 8px; padding: 9px 6px; text-align: center; font-weight: 800; font-size: 0.78rem; cursor: pointer;
+    }
+    .day-chip.active { background: var(--panel-2); border-color: var(--lime); color: var(--ink); }
+
+    .drawer { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+    .drawer-body { display: none; padding: 0 12px 12px; border-top: 1px solid var(--line); }
+    .drawer.open .drawer-body { display: block; }
+    .ramp-row { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-bottom: 1px solid rgba(36, 41, 51, 0.6); font-size: 0.8rem; }
+    .ramp-row:last-child { border-bottom: none; }
+    .ramp-row.done { color: var(--sub); text-decoration: line-through; }
+
+    .ex-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .ex-card.power { border-left: 3px solid var(--cyan); }
+    .ex-card.armor { border-left: 3px solid var(--amber); }
+    .ex-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ex-name { font-size: 0.94rem; font-weight: 800; }
+    .ex-sub { font-size: 0.72rem; color: var(--sub); margin-top: 2px; }
+    .tag-plyo { color: var(--cyan); font-weight: 800; }
+    .tag-armor { color: var(--amber); font-weight: 800; }
+
+    .cols { display: grid; grid-template-columns: 36px 56px 1fr 1fr 52px 36px; gap: 5px; align-items: center; margin-top: 10px; font-size: 0.68rem; }
+    .col-h { color: var(--sub); font-weight: 800; text-align: center; text-transform: uppercase; }
+    .prev-cell { text-align: center; color: var(--sub); font-size: 0.7rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cols input { width: 100%; padding: 7px 5px; text-align: center; font-weight: 700; }
+    .tick { width: 34px; height: 34px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel-2); color: var(--sub); font-weight: 900; cursor: pointer; }
+    .tick.on { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+    .pr-flag { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 4px; background: rgba(163, 230, 53, 0.16); color: var(--lime); font-size: 0.64rem; font-weight: 900; }
+    .ex-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+    .cue-drawer { display: none; margin-top: 8px; padding: 9px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 0.78rem; color: #cbd5e1; }
+    .cue-drawer.open { display: block; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 8px 0; }
+    .sub { color: var(--sub); font-size: 0.8rem; }
+
+    .dock {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: rgba(5, 5, 6, 0.96); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line); padding: 6px 4px max(12px, env(safe-area-inset-bottom));
+    }
+    .dock button { background: none; border: none; color: var(--sub); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
+    .dock button.active { color: var(--lime); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <span class="brand-name">PITCHPRO</span>
+        <span class="brand-tag">CB Performance</span>
+      </div>
+      <select id="phaseSel" aria-label="Phase">
+        <option value="base">DEC–MAR • BASE (7)</option>
+        <option value="power">APR–MAY • POWER (8)</option>
+        <option value="pre">JUNE • PRESEASON (4)</option>
+        <option value="in">AUG+ • IN-SEASON (4)</option>
+      </select>
+    </div>
+    <div class="telemetry">
+      <div class="tile"><div class="tile-k">Session</div><div class="tile-v lime" id="clockOut">00:00</div></div>
+      <div class="tile"><div class="tile-k">Volume</div><div class="tile-v" id="volOut">0 lb</div></div>
+      <div class="tile"><div class="tile-k">Sets</div><div class="tile-v" id="setsOut">0/0</div></div>
+      <div class="tile"><div class="tile-k">PRs</div><div class="tile-v lime" id="prOut">0</div></div>
+    </div>
+  </header>
+
+  <div id="restStrip" class="rest-strip">
+    <span><span id="restLabel">REST</span> • <span id="restClock">01:30</span></span>
+    <button class="btn btn-dark" onclick="stopRest()">Skip</button>
+  </div>
+
+  <main>
+    <div id="readyPill" class="readiness-pill"></div>
+
+    <section id="v-train" class="view active">
+      <div class="session-bar">
+        <button class="btn btn-lime" style="flex:1;" id="startBtn" onclick="toggleSession()">Start Session</button>
+        <button class="btn" onclick="startRest(90, 'REST')">90s Rest</button>
+        <button class="btn btn-ghost" onclick="finishSession()">Finish &amp; Save</button>
+      </div>
+
+      <div class="day-rail">
+        <button class="day-chip active" id="chip-A" onclick="pickDay('A')">MON • DAY A</button>
+        <button class="day-chip" id="chip-B" onclick="pickDay('B')">WED • DAY B</button>
+        <button class="day-chip" id="chip-C" onclick="pickDay('C')">FRI • DAY C</button>
+      </div>
+
+      <div id="rampDrawer" class="drawer open">
+        <div class="drawer-head" onclick="toggleRamp()">
+          <span>RAMP WARM-UP (8 MIN)</span>
+          <span id="rampCount" style="color:var(--lime);">0/4</span>
+        </div>
+        <div class="drawer-body" id="rampBody"></div>
+      </div>
+
+      <div id="exList"></div>
+    </section>
+
+    <section id="v-speed" class="view">
+      <div class="card">
+        <div style="font-weight:900;color:var
